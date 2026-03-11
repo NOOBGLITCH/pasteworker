@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PasteKing | Secure Code Sharing</title>
+  <link rel="manifest" href="/manifest.json">
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <link id="hljs-theme" rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --p: 356 100% 71%;
+    }
+
+    /* Custom Webkit Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+
+    /* Webkit-specific text color placeholder override */
+    #c::placeholder {
+      -webkit-text-fill-color: #6b7280;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col bg-[#0f0f0f] font-sans antialiased text-gray-200">
+
+  <header class="navbar px-6 md:px-12 py-4 border-b border-white/5 bg-[#0f0f0f]/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="flex-1">
+      <a href="/" class="group flex items-center gap-2 text-2xl font-black tracking-tighter text-white">
+        <div class="bg-primary p-1.5 rounded-lg text-black shadow-[0_0_15px_rgba(255,107,107,0.4)]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+        </div>
+        PASTE<span class="text-primary group-hover:text-white transition-colors duration-300">KING</span>
+      </a>
+    </div>
+    <div class="flex-none">
+      <label
+        class="btn btn-ghost btn-sm rounded-xl border border-white/10 hover:border-primary/50 transition-all cursor-pointer gap-2 h-10 px-4">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span class="hidden sm:inline font-bold uppercase text-[11px] tracking-wider">Upload File</span>
+        <input type="file" id="f" accept=".m3u,.m3u8,.json,.txt,.html,.css,.js,.xml,.ts,.php" class="hidden">
+      </label>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col px-4 md:px-12 py-6 max-w-7xl mx-auto w-full gap-4">
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Paste Content</span>
+      </div>
+      <span id="charCount" class="text-xs text-gray-600 font-mono">0 chars</span>
+    </div>
+
+    <form id="form" class="flex-1 flex flex-col gap-6">
+
+      <div class="relative w-full min-h-[50vh] flex flex-1 rounded-2xl bg-[#1c1c1c]/70 backdrop-blur-md border border-[#2e2e2e] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 shadow-2xl transition-all">
+        <pre id="syntax-layer" class="absolute inset-0 m-0 pointer-events-none overflow-hidden text-gray-300 font-mono text-base leading-relaxed p-6 whitespace-pre [tab-size:4]"><code id="highlight-target" class="!bg-transparent !p-0"></code></pre>
+
+        <textarea id="c" class="absolute inset-0 w-full h-full bg-transparent text-transparent caret-white outline-none border-none resize-none overflow-auto z-10 font-mono text-base leading-relaxed p-6 whitespace-pre [tab-size:4] placeholder-gray-500" placeholder="Start typing or drop a file..." spellcheck="false"></textarea>
+      </div>
+
+      <div class="bg-[#171717]/50 p-6 rounded-2xl border border-white/5 flex flex-wrap items-end justify-between gap-8 mb-10 shadow-xl">
+        <div class="flex flex-wrap items-end gap-x-8 gap-y-6">
+          <div class="flex flex-col">
+            <label class="text-gray-500 font-bold text-xs mb-2 ml-1 uppercase tracking-widest" for="e">Expiration</label>
+            <select id="e" class="select bg-[#171717] border border-[#2e2e2e] focus:border-primary focus:outline-none select-sm h-10 min-w-[140px] rounded-xl font-medium">
+              <option value="1d">1 Day</option>
+              <option value="1w">1 Week</option>
+              <option value="1m">1 Month</option>
+              <option value="never" selected>Never</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col">
+            <label class="text-gray-500 font-bold text-xs mb-2 ml-1 uppercase tracking-widest" for="fmt">Format</label>
+            <select id="fmt" class="select bg-[#171717] border border-[#2e2e2e] focus:border-primary focus:outline-none select-sm h-10 min-w-[120px] rounded-xl font-medium">
+              <option value="txt">TXT</option>
+              <option value="json">JSON</option>
+              <option value="m3u">M3U</option>
+              <option value="m3u8">M3U8</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="js">JS</option>
+              <option value="xml">XML</option>
+              <option value="ts">TS</option>
+              <option value="php">PHP</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col">
+            <label class="text-gray-500 font-bold text-xs mb-2 ml-1 uppercase tracking-widest" for="priv">Exposure</label>
+            <select id="priv" class="select bg-[#171717] border border-[#2e2e2e] focus:border-primary focus:outline-none select-sm h-10 min-w-[120px] rounded-xl font-medium">
+              <option value="public">Public</option>
+              <option value="private">Private</option>
+            </select>
+          </div>
+
+          <!-- Vertical Separator (hidden on very small screens) -->
+          <div class="hidden sm:block h-10 w-px bg-white/10 self-end mx-2"></div>
+
+          <!-- Password block (label on left) -->
+          <div class="flex items-center h-10 self-end">
+            <label class="text-gray-500 font-bold text-xs uppercase tracking-widest mr-3" for="pwd">Password</label>
+            <input type="password" id="pwd"
+              class="input bg-[#171717] border border-[#2e2e2e] focus:border-primary focus:outline-none input-sm h-10 w-full sm:w-44 rounded-xl font-medium placeholder:text-gray-700"
+              placeholder="Optional">
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn"
+          class="btn btn-primary rounded-xl px-12 h-14 font-bold text-lg gap-3 shadow-lg border-none hover:translate-y-[-2px] active:translate-y-[0] transition-all text-white w-full lg:w-auto">
+          <span>Create Paste</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <div class="fixed bottom-0 left-0 w-full h-1 bg-white/5">
+    <div id="bar" class="bg-primary h-full w-0 transition-all duration-500 shadow-[0_0_10px_#ff6b6b]"></div>
+  </div>
+
+  <script>
+    const t = document.getElementById('c'),
+      target = document.getElementById('highlight-target'),
+      syntaxLayer = document.getElementById('syntax-layer'),
+      f = document.getElementById('f'),
+      b = document.getElementById('bar'),
+      p = document.getElementById('pwd'),
+      priv = document.getElementById('priv'),
+      fmt = document.getElementById('fmt'),
+      exp = document.getElementById('e'),
+      form = document.getElementById('form'),
+      btn = document.getElementById('submitBtn'),
+      charCount = document.getElementById('charCount');
+
+    // Language Mapping for Highlight.js
+    const getLang = (val) => {
+      const m = { txt: 'plaintext', json: 'json', m3u: 'plaintext', m3u8: 'plaintext', html: 'xml', css: 'css', js: 'javascript', xml: 'xml', ts: 'typescript', php: 'php' };
+      return m[val] || 'plaintext';
+    };
+
+    // Main highlight logic
+    const updateSyntax = () => {
+      let text = t.value;
+      charCount.innerText = `${text.length.toLocaleString()} chars`;
+
+      // Fix for textarea newline scrolling bug
+      if (text.endsWith("\n")) text += " ";
+
+      // Optimization: Disable highlighting for huge pastes to avoid browser freezes
+      if (text.length > 50000) {
+        target.textContent = text;
+        return;
+      }
+
+      let lang = getLang(fmt.value);
+
+      try {
+        // Apply Github colors
+        target.innerHTML = hljs.highlight(text, { language: lang, ignoreIllegals: true }).value;
+      } catch (err) {
+        // Fallback if parsing fails
+        target.textContent = text;
+      }
+    };
+
+    // Sync scrolling so the colors match the text location
+    t.addEventListener('scroll', () => {
+      syntaxLayer.scrollTop = t.scrollTop;
+      syntaxLayer.scrollLeft = t.scrollLeft;
+    });
+
+    // Trigger highlight on typing and format change
+    t.addEventListener('input', updateSyntax);
+    fmt.addEventListener('change', updateSyntax);
+
+    // File handling
+    f.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        t.value = ev.target.result;
+        updateSyntax();
+      };
+      r.readAsText(file);
+      const ext = file.name.split('.').pop().toLowerCase();
+      const m = { json: 'json', m3u: 'm3u', m3u8: 'm3u8', html: 'html', css: 'css', txt: 'txt', js: 'js', xml: 'xml', ts: 'ts', php: 'php' };
+      if (m[ext]) {
+        fmt.value = m[ext];
+        updateSyntax();
+      }
+    };
+
+    // Form logic
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!t.value.trim()) return alert('Paste content cannot be empty.');
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="loading loading-spinner"></span> Creating...`;
+      b.style.width = '30%';
+
+      const fd = new FormData();
+      fd.append('content', t.value);
+      fd.append('expire', exp.value);
+      fd.append('format', fmt.value);
+      fd.append('private', priv.value === 'private' ? '1' : '0');
+      if (p.value.trim()) fd.append('password', p.value);
+
+      try {
+        const res = await fetch('/api/create', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        b.style.width = '100%';
+        setTimeout(() => location.href = data.fullUrl, 400);
+      } catch (err) {
+        alert(err.message);
+        b.style.width = '0%';
+        btn.disabled = false;
+        btn.innerHTML = `<span>Create Paste</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+      }
+    };
+
+    // Locked to dark theme to match sleek hardcoded dark layout colors
+    document.documentElement.setAttribute('data-theme', 'dark');
+  </script>
+</body>
+
+</html>

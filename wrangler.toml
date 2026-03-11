@@ -1,0 +1,12 @@
+name = "pasteworker"
+main = "src/index.js"
+compatibility_date = "2024-03-10"
+
+[[kv_namespaces]]
+binding = "PASTES"
+id = "02245a144da8463487f91c9744a41007"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true

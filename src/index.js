@@ -109,9 +109,9 @@ export default {
           return new Response(JSON.stringify({ error: 'Empty content' }), { status: 400, headers: corsHeaders });
         }
 
-        // Limit to ~1 MB as per PRD
-        if (new Blob([content]).size > 1024 * 1024) {
-          return new Response(JSON.stringify({ error: 'Content too large (max 1MB)' }), { status: 413, headers: corsHeaders });
+        // Limit to ~10 MB (Cloudflare KV max value size is 25 MB)
+        if (new Blob([content]).size > 10 * 1024 * 1024) {
+          return new Response(JSON.stringify({ error: 'Content too large (max 10MB)' }), { status: 413, headers: corsHeaders });
         }
 
         const isPrivate = formData.get('private') === '1';
@@ -383,7 +383,7 @@ export default {
           return new Response('Empty content', { status: 400 });
         }
         
-        if (new Blob([bodyData.content]).size > 1024 * 1024) {
+        if (new Blob([bodyData.content]).size > 10 * 1024 * 1024) {
           return new Response('Content too large', { status: 413 });
         }
 
